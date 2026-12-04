@@ -14,8 +14,9 @@ package bugloggersystem;
 public class BugLoggerSystem {
 
     public static void main(String[] args) {
-        //Test Push
-        //Test push by Trey
+        BugRepo repo = new BugRepo();
+        BugView view = new BugView();
+        BugController controller = new BugController(repo, view);
+        view.setController(controller);
     }
-    
 }
