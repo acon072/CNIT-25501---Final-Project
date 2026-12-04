@@ -54,6 +54,6 @@ public abstract class BugModel {
     }
     
     
-    public abstract double calculateSomething();
+    // public abstract double calculateSomething();
         
 }
