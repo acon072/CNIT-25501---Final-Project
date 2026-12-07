@@ -8,6 +8,9 @@ import java.sql.DriverManager;
 
 public class DBConnectionFactory{
 
+    /*
+    *AI was used to convert instructions from Oracle to SQLite.
+    */
     private static final String DB = "jdbc:sqlite:bugreports.db";
 
     //Load the SQLite driver.

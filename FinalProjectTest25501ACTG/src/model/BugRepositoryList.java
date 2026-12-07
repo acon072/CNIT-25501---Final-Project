@@ -120,15 +120,15 @@ public class BugRepositoryList implements BugRepository{
     *Overridden methods from BugRepository interface.
     */
     @Override
-public ArrayList<BugReport> findAll(){
-    //Instanciate ArrayList of BugReports.
-    ArrayList<BugReport> allBugs = new ArrayList<>();
+    public ArrayList<BugReport> findAll(){
+        //Instanciate ArrayList of BugReports.
+        ArrayList<BugReport> allBugs = new ArrayList<>();
 
-    allBugs.addAll(cache);
+        allBugs.addAll(cache);
 
-    //Return the ArrayList of BugReports.
-    return allBugs;
-}
+        //Return the ArrayList of BugReports.
+        return allBugs;
+    }
     
     @Override
     public BugReport findById(int id){
