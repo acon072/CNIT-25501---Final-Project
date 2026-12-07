@@ -53,7 +53,9 @@ public class BugRepositoryList implements BugRepository{
                 
             }   
           //Catch for the SQLExceptions that could occur within each try block.  
-        } catch (SQLException e) {throw new RuntimeException("Failed to initialize or load the database.", e);}
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to initialize or load the database.", e);
+        }
     }
     
     
@@ -82,7 +84,9 @@ public class BugRepositoryList implements BugRepository{
                 cache.add(report);
                 
         //Catch for the SQLExceptions that could occur within each try block.      
-        } catch (SQLException e) {throw new RuntimeException("Failed to insert Bug Report into database.", e);}
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to insert Bug Report into database.", e);
+        }
         //Return the BugReport.
         return report;
     }
@@ -105,7 +109,9 @@ public class BugRepositoryList implements BugRepository{
                 cache.removeIf(d -> d.getId() == report.getId());
                 cache.add(report);
         
-        } catch (SQLException e) {throw new RuntimeException("Failed to update Bug Report in the database.", e);}
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to update Bug Report in the database.", e);
+        }
         
         return report;
     }
@@ -114,22 +120,24 @@ public class BugRepositoryList implements BugRepository{
     *Overridden methods from BugRepository interface.
     */
     @Override
-    public ArrayList<BugReport> findAll(){
-        //Instanciate ArrayList of BugReports.
-        ArrayList<BugReport> allBugs = new ArrayList<>();
-        
-        //TODO Code goes here
-        
-        //Return the ArrayList of BugReports.
-        return allBugs;
-    }
+public ArrayList<BugReport> findAll(){
+    //Instanciate ArrayList of BugReports.
+    ArrayList<BugReport> allBugs = new ArrayList<>();
+
+    allBugs.addAll(cache);
+
+    //Return the ArrayList of BugReports.
+    return allBugs;
+}
     
     @Override
     public BugReport findById(int id){
-        
-        
-        
-        return bugById;
+        for (BugReport b : cache) {
+            if (b.getId() == id) {
+                return b;
+            }
+        }
+        return null;    
     }
     
     @Override
@@ -153,7 +161,9 @@ public class BugRepositoryList implements BugRepository{
             
             cache.removeIf(d -> d.getId() == id);
             
-        } catch (SQLException e) {throw new RuntimeException("Failed to delete Bug Report from the database.", e);}
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to delete Bug Report from the database.", e);
+        }
     }
     
 }

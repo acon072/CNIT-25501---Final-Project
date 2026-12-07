@@ -14,13 +14,17 @@ public class DBConnectionFactory{
     static{
         try{
             Class.forName("org.sqlite.JDBC");
-        } catch (Exception e) {throw new RuntimeException("Failed to load SQLite JDBC driver", e);}
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to load SQLite JDBC driver", e);
+        }
     }
 
     //Use the driver to attempt to connect to the database.
     public static Connection getConnection(){
         try{
             return DriverManager.getConnection(DB);
-        } catch (Exception e) {throw new RuntimeException("Unable to connect to SQLite DB", e);}
+        } catch (Exception e) {
+            throw new RuntimeException("Unable to connect to SQLite DB", e);
+        }
     }
 }
