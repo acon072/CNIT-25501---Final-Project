@@ -3,21 +3,23 @@ package model;
 /**
  * @author Andrew & Trey
  */
-public class BugReport {
+public abstract class BugReport {
     //Data types and names represent what is in the database tabel.
     private int id;
     private double hoursToFix;
     private boolean isResolved;
     private String details;
+    private boolean isCritical;
 
     /*
     *Parameterized constructor.
     */
-    public BugReport(int id, double hoursToFix, boolean isResolved, String details) {
+    public BugReport(int id, double hoursToFix, boolean isResolved, String details, boolean isCritical) {
         this.id = id;
         this.hoursToFix = hoursToFix;
         this.isResolved = isResolved;
         this.details = details;
+        this.isCritical = isCritical;
     }
     
     /*
@@ -55,4 +57,16 @@ public class BugReport {
         this.details = details;
     }
     
+    public boolean getIsCritical(){
+        return isCritical;
+    }
+    
+    public void setIsCritical(boolean isCritical){
+        this.isCritical = isCritical;
+    }
+    
+    /*
+    *Abstract method to be implemented.
+    */
+    public abstract String toString();
 }

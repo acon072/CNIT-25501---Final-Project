@@ -2,6 +2,8 @@ package controller;
 
 import javax.swing.*;
 import model.BugReport;
+import model.CriticalBugReport;
+import model.StandardBugReport;
 import model.BugRepositoryList;
 import view.BugView;
 
@@ -18,12 +20,6 @@ public class BugController {
         this.view = view;
         this.selectedId = 0;
 
-        this.view.clearButton.addActionListener(e -> clearFields());
-        this.view.createButton.addActionListener(e -> createBug());
-        this.view.loadButton.addActionListener(e -> loadSelected());
-        this.view.updateButton.addActionListener(e -> updateBug());
-        this.view.deleteButton.addActionListener(e -> deleteBug());
-
         //Read: load everything from the database and show it.
         try {
             this.repo.loadFromDatabase();
@@ -36,9 +32,11 @@ public class BugController {
     //Create: validate the inputs, build a new BugReport (id 0), and save it.
     public void createBug() {
         try {
-            String details = this.view.detailsField.getText().trim();
-            double hours = Double.parseDouble(this.view.hoursField.getText().trim());
-            boolean resolved = this.view.resolvedBox.isSelected();
+            String details = this.view.getDetailsField();
+            double hours = Double.parseDouble(this.view.getHoursField());
+            boolean resolved = this.view.isResolvedSelected();
+            boolean critical = this.view.isCriticalSelected();
+            String extraDetails = this.view.getExtraDetailsField();
 
             if (details.isEmpty()) {
                 JOptionPane.showMessageDialog(null, "Details cannot be empty.");
@@ -49,13 +47,14 @@ public class BugController {
                 return;
             }
 
-            //Put the user's input into a BugReport using its setters.
-            BugReport bug = new BugReport(0, 0, false, "");
-            bug.setHoursToFix(hours);
-            bug.setIsResolved(resolved);
-            bug.setDetails(details);
-
-            this.repo.save(bug);
+            if(critical == true){
+                CriticalBugReport critBug = new CriticalBugReport(0, hours, resolved, details, critical, extraDetails);
+                this.repo.save(critBug);
+            }
+            else if(critical == false){
+                StandardBugReport standBug = new StandardBugReport(0, hours, resolved, details, critical, extraDetails);
+                this.repo.save(standBug);
+            }
 
             refreshTable();
             clearFields();
@@ -65,16 +64,16 @@ public class BugController {
             JOptionPane.showMessageDialog(null, "Database error: " + ex.getMessage());
         }
     }
-
-    //Load Selected: copy the highlighted table row into the input fields.
-    public void loadSelected() {
-        int row = this.view.bugTable.getSelectedRow();
+    
+    //View bug allows for details to be read in a bigger text box.
+    public void viewBug(){
+        int row = this.view.getBugTableRow();
         if (row == -1) {
             JOptionPane.showMessageDialog(null, "Select a row in the table first.");
             return;
         }
 
-        int id = Integer.parseInt(this.view.tableModel.getValueAt(row, 0).toString());
+        int id = Integer.parseInt(this.view.getTableModel(row));
         BugReport bug = this.repo.findById(id);
         if (bug == null) {
             JOptionPane.showMessageDialog(null, "That bug report no longer exists.");
@@ -83,9 +82,39 @@ public class BugController {
 
         //Remember which record is being edited, then fill the fields with its getters.
         this.selectedId = bug.getId();
-        this.view.hoursField.setText(String.valueOf(bug.getHoursToFix()));
-        this.view.detailsField.setText(bug.getDetails());
-        this.view.resolvedBox.setSelected(bug.getIsResolved());
+        this.view.setViewInfo(bug.toString());
+    }
+
+    //Load Selected: copy the highlighted table row into the input fields.
+    public void loadSelected() {
+        int row = this.view.getBugTableRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(null, "Select a row in the table first.");
+            return;
+        }
+
+        int id = Integer.parseInt(this.view.getTableModel(row));
+        BugReport bug = this.repo.findById(id);
+        if (bug == null) {
+            JOptionPane.showMessageDialog(null, "That bug report no longer exists.");
+            return;
+        }
+
+        //Remember which record is being edited, then fill the fields with its getters.
+        this.selectedId = bug.getId();
+        if(bug.getIsCritical() == true){
+            CriticalBugReport critBug = (CriticalBugReport) bug;
+            String extraDetails = critBug.getSystemStatus();
+            this.view.setUpdateFields(bug, extraDetails);
+            this.view.setExtraDetailsLabelSysStat();
+        }
+        else if(bug.getIsCritical() == false){
+            StandardBugReport standBug = (StandardBugReport) bug;
+            String extraDetails = standBug.getReportingParty();
+            this.view.setUpdateFields(bug, extraDetails);
+            this.view.setExtraDetailsLabelRepParty();
+        }
+
     }
 
     //Update: same as create, but uses the ID of the record that was loaded.
@@ -95,9 +124,11 @@ public class BugController {
             return;
         }
         try {
-            String details = this.view.detailsField.getText().trim();
-            double hours = Double.parseDouble(this.view.hoursField.getText().trim());
-            boolean resolved = this.view.resolvedBox.isSelected();
+            String details = this.view.getDetailsField();
+            double hours = Double.parseDouble(this.view.getHoursField());
+            boolean resolved = this.view.isResolvedSelected();
+            boolean critical = this.view.isCriticalSelected();
+            String extraDetails = this.view.getExtraDetailsField();
 
             if (details.isEmpty()) {
                 JOptionPane.showMessageDialog(null, "Details cannot be empty.");
@@ -112,14 +143,14 @@ public class BugController {
                 return;
             }
 
-            //Put the user's input into a BugReport using its setters.
-            BugReport bug = new BugReport(0, 0, false, "");
-            bug.setId(this.selectedId);
-            bug.setHoursToFix(hours);
-            bug.setIsResolved(resolved);
-            bug.setDetails(details);
-
-            this.repo.save(bug);
+            if(critical == true){
+                CriticalBugReport critBug = new CriticalBugReport(this.selectedId, hours, resolved, details, critical, extraDetails);
+                this.repo.save(critBug);
+            }
+            else if(critical == false){
+                StandardBugReport standBug = new StandardBugReport(this.selectedId, hours, resolved, details, critical, extraDetails);
+                this.repo.save(standBug);
+            }
 
             refreshTable();
             clearFields();
@@ -132,14 +163,14 @@ public class BugController {
 
     //Delete: remove the bug report in the highlighted table row.
     public void deleteBug() {
-        int row = this.view.bugTable.getSelectedRow();
+        int row = this.view.getBugTableRow();
         if (row == -1) {
             JOptionPane.showMessageDialog(null, "Select a row in the table first.");
             return;
         }
 
         try {
-            int id = Integer.parseInt(this.view.tableModel.getValueAt(row, 0).toString());
+            int id = Integer.parseInt(this.view.getTableModel(row));
 
             this.repo.deleteById(id);
 
@@ -161,15 +192,23 @@ public class BugController {
     }
 
     //Empty all of the input fields and forget the loaded record.
-    private void clearFields() {
+    public void clearFields() {
         this.selectedId = 0;
-        this.view.hoursField.setText("");
-        this.view.detailsField.setText("");
-        this.view.resolvedBox.setSelected(false);
+        this.view.clearInputFields();
     }
 
     //Get the current bug reports and give them to the View.
     private void refreshTable() {
         this.view.showBugs(this.repo.findAll());
+    }
+    
+    public void labelToggle(){
+        boolean critical = this.view.isCriticalSelected();
+        if(critical == true){
+            this.view.setExtraDetailsLabelSysStat();
+        }
+        else if(critical == false){
+            this.view.setExtraDetailsLabelRepParty();
+        }
     }
 }

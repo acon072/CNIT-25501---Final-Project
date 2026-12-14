@@ -11,6 +11,8 @@ public class BugLoggerSystem {
     public static void main(String[] args) {
         BugRepositoryList repo = new BugRepositoryList();
         BugView view = new BugView();
-        new BugController(repo, view);
+        BugController controller = new BugController(repo, view);
+        view.setController(controller);
+        repo.setController(controller);
     }
 }
