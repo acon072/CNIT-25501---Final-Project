@@ -1,7 +1,7 @@
 package model;
 
 /**
- * @author Andrew & Trey
+ * @author Trey
  */
 public abstract class BugReport {
     //Data types and names represent what is in the database tabel.

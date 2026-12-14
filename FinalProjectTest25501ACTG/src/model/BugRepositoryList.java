@@ -10,23 +10,25 @@ import controller.BugController;
 public class BugRepositoryList implements BugRepository{
     
     
-    //ArrayList of all bug reports.
+    //TG - ArrayList of all bug reports.
     private final ArrayList<BugReport> cache = new ArrayList<>();
     private BugController controller;
     
+    //TG - Get the controller (may be unnessesary)
     public BugController getController(){
         return controller;
     }
     
+    //TG - Set the controller (may be unnessesary)
     public void setController(BugController controller){
         this.controller = controller;
     }
     
-    //Load data from databse.
+    //TG - Load data from databse.
     public void loadFromDatabase(){
         try(Connection conn = DBConnectionFactory.getConnection()){
             //If database doesn't exist create the table with our 4 different fields.
-            String defaultTable = "CREATE TABLE IF NOT EXISTS BugReportTable (id INTEGER PRIMARY KEY AUTOINCREMENT, hoursToFix REAL NOT NULL, isResolved BOOLEAN NOT NULL, details TEXT NOT NULL, isCritical BOOLEAN NOT NULL, systemStatus TEXT, reportingParty TEXT)";
+            String defaultTable = "CREATE TABLE IF NOT EXISTS BugReportTable (id INTEGER PRIMARY KEY AUTOINCREMENT, hoursToFix REAL NOT NULL, isResolved BOOLEAN NOT NULL, details TEXT NOT NULL, isCritical BOOLEAN NOT NULL, extraDetails TEXT)";
            
             //Try statement to attempt to execute the above creation statement on the database.
             try(PreparedStatement create = conn.prepareStatement(defaultTable)){
@@ -34,7 +36,7 @@ public class BugRepositoryList implements BugRepository{
             }
            
             //Select all columns from the database table BugReportTable.
-            String sqlQuery = "SELECT id, hoursToFix, isResolved, details, isCritical, systemStatus, reportingParty FROM BugReportTable";
+            String sqlQuery = "SELECT id, hoursToFix, isResolved, details, isCritical, extraDetails FROM BugReportTable";
            
             //Try statement to attempt to execute the query on the database.
             try(PreparedStatement query = conn.prepareStatement(sqlQuery);
@@ -50,15 +52,14 @@ public class BugRepositoryList implements BugRepository{
                     boolean isResolved = results.getBoolean("isResolved");
                     String details = results.getString("details");
                     boolean isCritical = results.getBoolean("isCritical");
-                    String systemStatus = results.getString("systemStatus");
-                    String reportingParty = results.getString("reportingParty");            
+                    String extraDetails = results.getString("extraDetails");            
                     
                     //Instanciate a critical bug report if isCritical is true, or a standard bug report if false.
                     if(isCritical == true){
-                        cache.add(new CriticalBugReport(id, hoursToFix, isResolved, details, isCritical, systemStatus));
+                        cache.add(new CriticalBugReport(id, hoursToFix, isResolved, details, isCritical, extraDetails));
                     }
                     else if(isCritical == false){
-                        cache.add(new StandardBugReport(id, hoursToFix, isResolved, details, isCritical, reportingParty));
+                        cache.add(new StandardBugReport(id, hoursToFix, isResolved, details, isCritical, extraDetails));
                     }
                 }
                 
@@ -70,10 +71,10 @@ public class BugRepositoryList implements BugRepository{
     }
     
     
-    //Insert into database.
+    //TG - Insert into database, creates a new entry with supplied information.
     private BugReport insert(BugReport report){
         //Build the SQL insert statement.
-        String sqlQuery = "INSERT INTO BugReportTable (hoursToFix, isResolved, details, isCritical, systemStatus, reportingParty) VALUES (?, ?, ?, ?, ?, ?) RETURNING id";
+        String sqlQuery = "INSERT INTO BugReportTable (hoursToFix, isResolved, details, isCritical, extraDetails) VALUES (?, ?, ?, ?, ?) RETURNING id";
         
         //Try to connect to the database and execute a prepared statement.
         try(Connection conn = DBConnectionFactory.getConnection();
@@ -85,26 +86,15 @@ public class BugRepositoryList implements BugRepository{
                 statement.setString(3, report.getDetails());
                 statement.setBoolean(4, report.getIsCritical());
                 
-                /*
-                *AI Was used to aid in the process of correctly inserting NULL values into the database for the unrelated subclass types.
-                *Specifically the setNull and Types.VARCHAR snippets.
-                */
                 if(report instanceof CriticalBugReport){
-                    CriticalBugReport critBugReport = (CriticalBugReport) report;
-                    
+                    CriticalBugReport critBugReport = (CriticalBugReport) report;   
                     statement.setString(5, critBugReport.getSystemStatus());
-                    statement.setNull(6, Types.VARCHAR);
                 }
                 else if(report instanceof StandardBugReport){
                     StandardBugReport standBugReport = (StandardBugReport) report;
-                    
-                    statement.setNull(5, Types.VARCHAR);
-                    statement.setString(6, standBugReport.getReportingParty());
+                    statement.setString(5, standBugReport.getReportingParty());
                 }
-                /*
-                *End of AI assist segment.
-                */
-                
+
                 //Try to get the id from the SQL table.
                 try(ResultSet result = statement.executeQuery()){
                     if(result.next()){
@@ -123,10 +113,10 @@ public class BugRepositoryList implements BugRepository{
         return report;
     }
     
-    
+    //TG - Update method, updates a database entry with new information.
     private BugReport update(BugReport report){
         //Build the SQL update statement.
-        String sqlQuery = "UPDATE BugReportTable SET hoursToFix=?, isResolved=?, details=?, isCritical=?, systemStatus=?, reportingParty=? WHERE id=?";
+        String sqlQuery = "UPDATE BugReportTable SET hoursToFix=?, isResolved=?, details=?, isCritical=?, extraDetails=? WHERE id=?";
         
         try(Connection conn = DBConnectionFactory.getConnection();
             PreparedStatement statement = conn.prepareStatement(sqlQuery)){
@@ -142,21 +132,17 @@ public class BugRepositoryList implements BugRepository{
                 */
                 if(report instanceof CriticalBugReport){
                     CriticalBugReport critBugReport = (CriticalBugReport) report;
-                    
                     statement.setString(5, critBugReport.getSystemStatus());
-                    statement.setNull(6, Types.VARCHAR);
                 }
                 else if(report instanceof StandardBugReport){
                     StandardBugReport standBugReport = (StandardBugReport) report;
-                    
-                    statement.setNull(5, Types.VARCHAR);
-                    statement.setString(6, standBugReport.getReportingParty());
+                    statement.setString(5, standBugReport.getReportingParty());
                 }
                 /*
                 *End of AI assist segment.
                 */
                 
-                statement.setInt(7, report.getId());
+                statement.setInt(6, report.getId());
                 
                 statement.executeUpdate();
                 
@@ -173,6 +159,8 @@ public class BugRepositoryList implements BugRepository{
     /*
     *Overridden methods from BugRepository interface.
     */
+    
+    //TG - Method for finding all bugs in arraylist form.
     @Override
     public ArrayList<BugReport> findAll(){
         //Instanciate ArrayList of BugReports.
@@ -184,6 +172,7 @@ public class BugRepositoryList implements BugRepository{
         return allBugs;
     }
     
+    //AC - Method for finding by ID.
     @Override
     public BugReport findById(int id){
         for (BugReport b : cache) {
@@ -194,14 +183,18 @@ public class BugRepositoryList implements BugRepository{
         return null;    
     }
     
+    //TG - Method for saving an entry. 
     @Override
     public BugReport save(BugReport report){
         if(report.getId() == 0){
+            //If no ID, then save a new entry.
             return insert(report);
         }
+        //If entry has an ID, update instead of insert.
         return update(report);
     }
     
+    //TG - Method for deleting an entry with a provided ID.
     @Override
     public void deleteById(int id){
         //Build the SQL delete statement.
@@ -213,6 +206,7 @@ public class BugRepositoryList implements BugRepository{
             statement.setInt(1, id);
             statement.executeUpdate();
             
+            //Remove the deleted entry from the cache.
             cache.removeIf(d -> d.getId() == id);
             
         } catch (SQLException e) {

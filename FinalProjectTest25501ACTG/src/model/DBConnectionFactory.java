@@ -3,13 +3,14 @@ package model;
 import java.sql.Connection;
 import java.sql.DriverManager;
 /**
- * @author Andrew & Trey
+ * @author Trey
  */
 
 public class DBConnectionFactory{
 
     /*
-    *AI was used to convert instructions from Oracle to SQLite.
+    *AI was used to convert instructions from Oracle to SQLite. Otherwise the
+    *instructions were followed and the structure is similar.
     */
     private static final String DB = "jdbc:sqlite:bugreports.db";
 
@@ -30,4 +31,7 @@ public class DBConnectionFactory{
             throw new RuntimeException("Unable to connect to SQLite DB", e);
         }
     }
+    /*
+    *End of AI Assistance
+    */
 }

@@ -29,7 +29,7 @@ public class BugController {
         }
     }
 
-    //Create: validate the inputs, build a new BugReport (id 0), and save it.
+    //AC - Create: validate the inputs, build a new BugReport (id 0), and save it.
     public void createBug() {
         try {
             String details = this.view.getDetailsField();
@@ -65,7 +65,7 @@ public class BugController {
         }
     }
     
-    //View bug allows for details to be read in a bigger text box.
+    //TG - View bug allows for the full details to be read in a bigger text box.
     public void viewBug(){
         int row = this.view.getBugTableRow();
         if (row == -1) {
@@ -85,7 +85,7 @@ public class BugController {
         this.view.setViewInfo(bug.toString());
     }
 
-    //Load Selected: copy the highlighted table row into the input fields.
+    //AC - Load Selected: copy the highlighted table row into the input fields.
     public void loadSelected() {
         int row = this.view.getBugTableRow();
         if (row == -1) {
@@ -117,7 +117,7 @@ public class BugController {
 
     }
 
-    //Update: same as create, but uses the ID of the record that was loaded.
+    //AC - Update: same as create, but uses the ID of the record that was loaded.
     public void updateBug() {
         if (this.selectedId == 0) {
             JOptionPane.showMessageDialog(null, "Select a row and click Load Selected first.");
@@ -161,7 +161,7 @@ public class BugController {
         }
     }
 
-    //Delete: remove the bug report in the highlighted table row.
+    //AC - Delete: remove the bug report in the highlighted table row.
     public void deleteBug() {
         int row = this.view.getBugTableRow();
         if (row == -1) {
@@ -181,7 +181,7 @@ public class BugController {
         }
     }
 
-    //Check whether a bug report with this ID exists in the repository.
+    //AC - Check whether a bug report with this ID exists in the repository.
     private boolean idExists(int id) {
         for (BugReport bug : this.repo.findAll()) {
             if (bug.getId() == id) {
@@ -191,18 +191,21 @@ public class BugController {
         return false;
     }
 
-    //Empty all of the input fields and forget the loaded record.
+    //AC - Empty all of the input fields and forget the loaded record.
     public void clearFields() {
         this.selectedId = 0;
         this.view.clearInputFields();
     }
 
-    //Get the current bug reports and give them to the View.
+    //AC - Get the current bug reports and give them to the View.
     private void refreshTable() {
         this.view.showBugs(this.repo.findAll());
     }
     
+    //TG - Toggle the label for the 'Critical?' checkbox.
     public void labelToggle(){
+        //If it is selected, label set to "System status", if not selected,
+        //the label is set to "Reporting party".
         boolean critical = this.view.isCriticalSelected();
         if(critical == true){
             this.view.setExtraDetailsLabelSysStat();

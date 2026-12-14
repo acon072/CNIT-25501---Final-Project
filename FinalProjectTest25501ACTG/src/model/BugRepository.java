@@ -3,7 +3,7 @@ package model;
 import java.util.ArrayList;
 
 /**
- * @author Andrew & Trey
+ * @author Trey
  */
 public interface BugRepository {
     //All bug reports in an array list.

@@ -10,7 +10,9 @@ import model.BugReport;
 /**
  * @author Andrew & Trey
  */
+
 public class BugView {
+    //All required fields for the GUI.
     private JTextField hoursField;
     private JTextField detailsField;
     private JTextField extraDetailsField;
@@ -28,7 +30,10 @@ public class BugView {
     private JTable bugTable;
     private BugController controller;
 
+    //Constructor that builds out the GUI elements.
     public BugView() {
+        
+        //Instanciate all of the required fields and text boxes.
         hoursField = new JTextField(3);
         detailsField = new JTextField(30);
         extraDetailsField = new JTextField(10);
@@ -59,13 +64,16 @@ public class BugView {
         deleteButton = new JButton("Delete");
         deleteButton.addActionListener(e -> controller.deleteBug());
 
+        //Instanciate the table.
         String[] columns = {"ID", "Hours To Fix", "Critical" ,"Resolved", "Details"};
         tableModel = new DefaultTableModel(columns, 0);
         bugTable = new JTable(tableModel);
 
+        //Set the layout for the GUI.
         JFrame frame = new JFrame("Bug Logger System");
         frame.setLayout(new FlowLayout());
 
+        //Add all of the required elements to the GUI,
         frame.add(new JLabel("Hours To Fix:"));
         frame.add(hoursField);
         frame.add(new JLabel("Details:"));
@@ -83,6 +91,7 @@ public class BugView {
         frame.add(new JScrollPane(bugTable));
         frame.add(viewInfo);
 
+        //Configure the size, close behavior, and set to visible.
         frame.setSize(1000, 600);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setResizable(false);
@@ -98,6 +107,7 @@ public class BugView {
         }
     }
     
+    //Getters and Setters
     public void setController(BugController controller) {
         this.controller = controller;
     }
@@ -142,6 +152,7 @@ public class BugView {
         return tableModel.getValueAt(row, 0).toString();
     }
     
+    //Custom setter for the load button when updating entries.
     public void setUpdateFields(BugReport bug, String extraDetails){
         hoursField.setText(String.valueOf(bug.getHoursToFix()));
         detailsField.setText(bug.getDetails());
@@ -150,6 +161,7 @@ public class BugView {
         criticalBox.setSelected(bug.getIsCritical());
     }
     
+    //Custom setter for clearing the input fields when an entry is entered or the clear button is pressed.
     public void clearInputFields(){
         hoursField.setText("");
         detailsField.setText("");
