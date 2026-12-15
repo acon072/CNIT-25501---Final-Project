@@ -126,10 +126,6 @@ public class BugRepositoryList implements BugRepository{
                 statement.setString(3, report.getDetails());
                 statement.setBoolean(4, report.getIsCritical());
                 
-                /*
-                *AI Was used to aid in the process of correctly inserting NULL values into the database for the unrelated subclass types.
-                *Specifically the setNull, and Types.VARCHAR snippets.
-                */
                 if(report instanceof CriticalBugReport){
                     CriticalBugReport critBugReport = (CriticalBugReport) report;
                     statement.setString(5, critBugReport.getSystemStatus());
@@ -138,9 +134,6 @@ public class BugRepositoryList implements BugRepository{
                     StandardBugReport standBugReport = (StandardBugReport) report;
                     statement.setString(5, standBugReport.getReportingParty());
                 }
-                /*
-                *End of AI assist segment.
-                */
                 
                 statement.setInt(6, report.getId());
                 
